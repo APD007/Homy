@@ -1,6 +1,5 @@
 import { listingSchema } from "../utils/validateListing.js";
 import ExpressError from "../utils/ExpressError.js";
-import { Listing } from "../models/listing.js";
 
 const validateListing = (req, res, next) => {
   const { error } = listingSchema.validate(req.body);

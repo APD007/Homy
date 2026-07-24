@@ -39,6 +39,18 @@
             <a href="/signup">Sign up here</a>
           </small>
         </div>
+        <div class="text-center mt-2">
+          <small><a href="/forgot">Forgot password?</a></small>
+        </div>
+
+        <% if (oauthEnabled) { %>
+          <hr class="my-3" />
+          <div class="d-grid">
+            <a href="/auth/google" class="btn btn-outline-dark">
+              <i class="fa-brands fa-google me-1"></i> Continue with Google
+            </a>
+          </div>
+        <% } %>
       </div>
     </div>
   </div>

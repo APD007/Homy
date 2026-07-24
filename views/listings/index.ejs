@@ -1,20 +1,124 @@
 <% layout('layout') %>
 
 <div class="container mt-4">
-  <div class="row g-4">
-    <% listings.forEach(listing => { %>
-      <div class="col-sm-12 col-md-6 col-lg-4">
-        <a href="/listings/<%= listing._id %>" class="listing-card text-decoration-none">
-          <div class="card h-100 shadow-sm">
-            <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.title %>" />
-            <div class="card-body">
-              <h5 class="card-title fw-semibold"><%= listing.title %></h5>
-              <p class="card-text text-muted">₹<%= listing.price %> / night</p>
-              <p class="text-muted small">Listed by: <strong><%= listing.owner.username %></strong></p>
-            </div>
-          </div>
-        </a>
-      </div>
-    <% }) %>
+
+  <!-- Search & filter bar -->
+  <form action="/listings" method="GET" class="row g-2 align-items-end mb-4 p-3 bg-white rounded shadow-sm">
+    <div class="col-12 col-md-4">
+      <label for="q" class="form-label small fw-semibold mb-1">Search</label>
+      <input
+        type="text"
+        id="q"
+        name="q"
+        class="form-control"
+        placeholder="Title, location or country"
+        value="<%= filters.q %>"
+      />
+    </div>
+
+    <div class="col-6 col-md-2">
+      <label for="country" class="form-label small fw-semibold mb-1">Country</label>
+      <select id="country" name="country" class="form-select">
+        <option value="">All</option>
+        <% countries.forEach(c => { %>
+          <option value="<%= c %>" <%= filters.country === c ? "selected" : "" %>><%= c %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="col-3 col-md-2">
+      <label for="minPrice" class="form-label small fw-semibold mb-1">Min ₹</label>
+      <input type="number" id="minPrice" name="minPrice" min="0" class="form-control" value="<%= filters.minPrice %>" />
+    </div>
+
+    <div class="col-3 col-md-2">
+      <label for="maxPrice" class="form-label small fw-semibold mb-1">Max ₹</label>
+      <input type="number" id="maxPrice" name="maxPrice" min="0" class="form-control" value="<%= filters.maxPrice %>" />
+    </div>
+
+    <div class="col-8 col-md-1">
+      <label for="sort" class="form-label small fw-semibold mb-1">Sort</label>
+      <select id="sort" name="sort" class="form-select">
+        <option value="newest"     <%= filters.sort === "newest"     ? "selected" : "" %>>Newest</option>
+        <option value="price_asc"  <%= filters.sort === "price_asc"  ? "selected" : "" %>>₹ Low→High</option>
+        <option value="price_desc" <%= filters.sort === "price_desc" ? "selected" : "" %>>₹ High→Low</option>
+      </select>
+    </div>
+
+    <div class="col-4 col-md-1 d-grid">
+      <button type="submit" class="btn btn-dark">Go</button>
+    </div>
+  </form>
+
+  <!-- Results summary -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0 small">
+      <strong><%= total %></strong> listing<%= total === 1 ? "" : "s" %> found
+      <% if (filters.q || filters.country || filters.minPrice || filters.maxPrice) { %>
+        · <a href="/listings" class="text-decoration-none">Clear filters</a>
+      <% } %>
+    </p>
+    <% if (total > 0) { %>
+      <span class="text-muted small">Page <%= page %> of <%= totalPages %></span>
+    <% } %>
   </div>
+
+  <!-- Listings grid OR empty state -->
+  <% if (listings.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fa-regular fa-face-frown fa-3x text-muted mb-3"></i>
+      <h4 class="fw-semibold">No listings match your search</h4>
+      <p class="text-muted">Try adjusting your filters or <a href="/listings">clear them</a>.</p>
+      <a href="/listings/new" class="btn btn-dark mt-2">+ Add a Listing</a>
+    </div>
+  <% } else { %>
+    <div class="row g-4">
+      <% listings.forEach(listing => { %>
+        <div class="col-sm-12 col-md-6 col-lg-4">
+          <a href="/listings/<%= listing._id %>" class="listing-card text-decoration-none">
+            <div class="card h-100 shadow-sm">
+              <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.title %>" loading="lazy" />
+              <div class="card-body">
+                <h5 class="card-title fw-semibold"><%= listing.title %></h5>
+                <p class="card-text text-muted mb-1">₹<%= listing.price ? listing.price.toLocaleString('en-IN') : 0 %> / night</p>
+                <p class="text-muted small mb-1"><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></p>
+                <% if (listing.owner) { %>
+                  <p class="text-muted small mb-0">Listed by: <strong><%= listing.owner.username %></strong></p>
+                <% } %>
+              </div>
+            </div>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) {
+         // Build a query string that preserves current filters, minus `page`.
+         const params = new URLSearchParams();
+         if (filters.q) params.set("q", filters.q);
+         if (filters.country) params.set("country", filters.country);
+         if (filters.minPrice) params.set("minPrice", filters.minPrice);
+         if (filters.maxPrice) params.set("maxPrice", filters.maxPrice);
+         if (filters.sort) params.set("sort", filters.sort);
+         const qs = params.toString();
+         const link = (p) => `/listings?${qs ? qs + "&" : ""}page=${p}`;
+    %>
+      <nav class="mt-4" aria-label="Listings pagination">
+        <ul class="pagination justify-content-center">
+          <li class="page-item <%= page <= 1 ? "disabled" : "" %>">
+            <a class="page-link" href="<%= link(page - 1) %>">Previous</a>
+          </li>
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <li class="page-item <%= p === page ? "active" : "" %>">
+              <a class="page-link" href="<%= link(p) %>"><%= p %></a>
+            </li>
+          <% } %>
+          <li class="page-item <%= page >= totalPages ? "disabled" : "" %>">
+            <a class="page-link" href="<%= link(page + 1) %>">Next</a>
+          </li>
+        </ul>
+      </nav>
+    <% } %>
+  <% } %>
 </div>

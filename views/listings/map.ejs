@@ -1,0 +1,55 @@
+<% layout('layout') %>
+
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+  integrity="sha512-xwE/Az9zrjBIphAcBb3F6JVqxf46+CDLwfLMHloNu6KEQCAWi6HcDUbeOfBIptF7tcCzusKFjFw2yuvEpDL9wQ=="
+  crossorigin=""
+/>
+
+<div class="container-fluid mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Explore on the map</h2>
+    <span class="text-muted small"><%= count %> listing<%= count === 1 ? "" : "s" %> plotted · <a href="/listings">List view</a></span>
+  </div>
+  <div id="map" style="height: 75vh; width: 100%; border-radius: 12px;"></div>
+</div>
+
+<!-- Listing data as GeoJSON for the client-side map -->
+<script>
+  window.HOMY_GEOJSON = <%- JSON.stringify(geojson) %>;
+</script>
+
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+  integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+  crossorigin=""
+></script>
+<script>
+  (function () {
+    const data = window.HOMY_GEOJSON;
+    const map = L.map("map");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    const layer = L.geoJSON(data, {
+      onEachFeature: function (feature, lyr) {
+        const p = feature.properties;
+        const price = p.price ? "₹" + Number(p.price).toLocaleString("en-IN") + " / night" : "";
+        lyr.bindPopup(
+          '<strong>' + p.title + "</strong><br>" +
+          p.location + ", " + p.country + "<br>" +
+          price + '<br><a href="/listings/' + p.id + '">View listing →</a>'
+        );
+      },
+    }).addTo(map);
+
+    if (data.features.length > 0) {
+      map.fitBounds(layer.getBounds().pad(0.2));
+    } else {
+      map.setView([20, 0], 2); // world view when nothing is plotted
+    }
+  })();
+</script>

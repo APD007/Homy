@@ -1,0 +1,64 @@
+<% layout('layout') %>
+
+<div class="container mt-4">
+  <h2 class="mb-4">My Bookings</h2>
+
+  <% if (bookings.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fa-regular fa-calendar-xmark fa-3x text-muted mb-3"></i>
+      <h4 class="fw-semibold">No bookings yet</h4>
+      <p class="text-muted">Browse listings and reserve your next stay.</p>
+      <a href="/listings" class="btn btn-dark mt-2">Explore listings</a>
+    </div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Listing</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Nights</th>
+            <th>Guests</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bookings.forEach(b => { %>
+            <tr>
+              <td>
+                <% if (b.listing) { %>
+                  <a href="/listings/<%= b.listing._id %>" class="text-decoration-none"><%= b.listing.title %></a>
+                <% } else { %>
+                  <span class="text-muted">Listing removed</span>
+                <% } %>
+              </td>
+              <td><%= b.checkIn.toLocaleDateString('en-IN') %></td>
+              <td><%= b.checkOut.toLocaleDateString('en-IN') %></td>
+              <td><%= b.nights %></td>
+              <td><%= b.guests %></td>
+              <td>₹<%= b.totalPrice.toLocaleString('en-IN') %></td>
+              <td>
+                <% if (b.status === 'confirmed') { %>
+                  <span class="badge bg-success">Confirmed</span>
+                <% } else { %>
+                  <span class="badge bg-secondary">Cancelled</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (b.status === 'confirmed') { %>
+                  <form action="/bookings/<%= b._id %>?_method=DELETE" method="POST"
+                        onsubmit="return confirm('Cancel this booking?');">
+                    <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

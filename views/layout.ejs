@@ -26,6 +26,14 @@
 
       <main class="container-fluid px-4 flex-grow-1">
         <%- include('./partials/flash') %>
+        <% if (currentUser && currentUser.isVerified === false) { %>
+          <div class="alert alert-warning d-flex justify-content-between align-items-center col-md-8 offset-md-2" role="alert">
+            <span><i class="fa-solid fa-triangle-exclamation me-1"></i> Your email isn't verified yet.</span>
+            <form action="/resend-verification" method="POST" class="m-0">
+              <button class="btn btn-sm btn-outline-dark">Resend email</button>
+            </form>
+          </div>
+        <% } %>
         <%- body %>
       </main>
 
