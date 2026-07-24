@@ -1,0 +1,52 @@
+# Render Blueprint — Infrastructure as Code for deploying Homy.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# To deploy: push this file, then in the Render dashboard choose
+# "New +" → "Blueprint" and point it at this repo. Render reads this file
+# and provisions the web service below. Secrets (sync: false) are entered
+# once in the dashboard and are never stored in the repo.
+services:
+  - type: web
+    name: homy
+    runtime: node
+    plan: free # free tier spins down after ~15 min idle; first request after is slow
+    region: singapore # closest region to India; change if you prefer
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health # Render polls this; 200 = healthy (see app.js)
+    autoDeploy: true # redeploy automatically on every push to `main`
+    envVars:
+      - key: NODE_ENV
+        value: production # enables secure cookies + lean `npm ci` (omits devDeps)
+      - key: SECRET
+        generateValue: true # Render generates a strong random value once, then persists it
+      # ---- Secrets: set these in the Render dashboard (not stored in git) ----
+      - key: ATLASDB_URL # MongoDB Atlas SRV string, e.g. mongodb+srv://user:pass@cluster.mongodb.net/homy
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+    # ---- Optional features: uncomment the keys you enable ----
+    # Email (password reset / verification) and Google OAuth work without these,
+    # they just stay disabled. If you enable Google OAuth, GOOGLE_CALLBACK_URL
+    # must be https://<your-render-url>/auth/google/callback.
+    #   - key: SMTP_HOST
+    #     sync: false
+    #   - key: SMTP_PORT
+    #     value: 587
+    #   - key: SMTP_USER
+    #     sync: false
+    #   - key: SMTP_PASS
+    #     sync: false
+    #   - key: MAIL_FROM
+    #     value: Homy <no-reply@homy.app>
+    #   - key: GOOGLE_CLIENT_ID
+    #     sync: false
+    #   - key: GOOGLE_CLIENT_SECRET
+    #     sync: false
+    #   - key: GOOGLE_CALLBACK_URL
+    #     sync: false
