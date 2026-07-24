@@ -1,0 +1,27 @@
+# Normalize line endings: store everything as LF in the repo, check out
+# native on each OS. Silences the "LF will be replaced by CRLF" warnings.
+* text=auto eol=lf
+
+# Explicit text files (kept LF)
+*.js      text
+*.mjs     text
+*.cjs     text
+*.json    text
+*.ejs     text
+*.css     text
+*.md      text
+*.yml     text
+*.yaml    text
+*.html    text
+*.env*    text
+
+# Binary files — never touch line endings
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.webp    binary
+*.pdf     binary
+*.woff    binary
+*.woff2   binary
